@@ -1,5 +1,13 @@
+import sys
 import torch
 from llama import load_pretrained
+
+required_python = (3, 11, 4)
+if sys.version_info[:3] != required_python:
+    raise RuntimeError(
+        f"Python {required_python[0]}.{required_python[1]}.{required_python[2]} is required, "
+        f"but found {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}."
+    )
 
 seed = 1337
 torch.manual_seed(seed)

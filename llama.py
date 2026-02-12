@@ -41,7 +41,7 @@ class LayerNorm(torch.nn.Module):
         Returns:
             torch.Tensor: The normalized tensor.
         """
-        # todo
+        
         u = x.mean(-1, keepdim=True)
         var = x.var(-1, keepdim=True, unbiased=False)
         return (x-u) / torch.sqrt(var+self.eps)
@@ -225,7 +225,7 @@ class LlamaLayer(nn.Module):
         5) add a residual connection from the unnormalized self-attention output to the
            output of the feed-forward network
         '''
-        # todo
+        
         x_norm = self.attention_norm(x)
         attn_out = self.attention(x_norm)
         h = x + attn_out

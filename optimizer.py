@@ -33,7 +33,7 @@ class AdamW(Optimizer):
 
         for group in self.param_groups:
 
-            # TODO: Clip gradients if max_grad_norm is set
+         
             if group['max_grad_norm'] is not None:
                 params_with_gradient = [p for p in group['params'] if p.grad is not None]
                 torch.nn.utils.clip_grad_norm_(params_with_gradient, group['max_grad_norm'])
@@ -48,30 +48,29 @@ class AdamW(Optimizer):
                 # State should be stored in this dictionary
                 state = self.state[p]
 
-                # TODO: Access hyperparameters from the `group` dictionary
+            
                 alpha = group["lr"]
                 if len(state)==0:
                     state['m'] = torch.zeros_like(p.data)
                     state['v'] = torch.zeros_like(p.data)
                     state['step']=0
                 b1,b2 = group['betas']
-                # TODO: Update first and second moments of the gradients
+             
                 m=state['m']
                 v=state['v']
                 state['step']+=1
                 m.mul_(b1).add_(grad, alpha=1 - b1)
                 v.mul_(b2).addcmul_(grad, grad, value=1 - b2)
-                # TODO: Bias correction
+                
                 # Please note that we are using the "efficient version" given in Algorithm 2 
                 # https://arxiv.org/pdf/1711.05101
                 m_hat = 1 - b1 ** state['step']
                 v_hat = 1 - b2 ** state['step']
                 step_size = alpha * (math.sqrt(v_hat) / m_hat)
-                # TODO: Update parameters
+                
                 eps = group['eps']
                 denom=v.sqrt().add_(eps)
                 p.data.addcdiv_(m,denom,value=-step_size)
-                # TODO: Add weight decay after the main gradient-based updates.
                 # Please note that the learning rate should be incorporated into this update.
                 if group['weight_decay'] > 0:
                     p.data.add_(p.data, alpha=-alpha * group['weight_decay'])

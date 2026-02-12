@@ -63,19 +63,27 @@ def train_one_epoch(model, loader, optimizer, device):
     Another Hint: 
         token id for "=" is 12. 
     """
-    # # todo
+    
+    model = model.to(device)
     model.train()
     total_loss = 0
-    for n_batches, data in enumerate(loader):
-        mask = data[0]==12
-        equal_idx = torch.nonzero(mask, as_tuple=True)[0].item()
-        inputs = data[:,:equal_idx+1]
-        targets = data[:,equal_idx+1:]
-        logits, _ = model.forward(inputs,targets)
-        loss = F.cross_entropy()
-
-
-      
+        
+    n_batches=0
+    for x,y in loader:
+        x = x.to(device)
+        y = y.to(device)
+        logits, _ = model.forward(x,y)
+        targets = y.detach().clone()
+        eq_idx = (targets==12).float().argmax(dim=1)
+        t = torch.arange(targets.size(1), device=device).unsqueeze(0)
+        answer_mask = t > eq_idx.unsqueeze(1)
+        targets[~((targets != -1) & answer_mask)] = -1
+        loss = F.cross_entropy(logits.transpose(1, 2), targets, ignore_index=-1)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        total_loss += loss.item()
+        n_batches+=1
     return total_loss / n_batches
 
 
@@ -102,15 +110,23 @@ def evaluate_loss(model, loader, device):
     Another Hint: 
         token id for "=" is 12. 
     """
-    # todo
-    # model.eval()
-    # total_loss = 0
-    # n_batches = 0
-    # for ...
-
-    # return total_loss / n_batches
-
-    raise NotImplementedError
+    model = model.to(device)
+    model.eval()
+    total_loss = 0
+    n_batches=0
+    for x,y in loader:
+        x = x.to(device)
+        y = y.to(device)
+        logits, _ = model.forward(x,y)
+        targets = y.copy()
+        eq_idx = (targets==12).float().argmax(dim=1)
+        t = torch.arange(targets.size(1), device=device).unsqueeze(0)
+        answer_mask = t > eq_idx.unsqueeze(1)
+        targets[~((targets != -1) & answer_mask)] = -1
+        loss = F.cross_entropy(logits.transpose(1, 2), targets, ignore_index=-1)
+        total_loss += loss.item()
+        n_batches+=1
+    return total_loss / n_batches
 
 
 
