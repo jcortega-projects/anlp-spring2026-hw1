@@ -66,10 +66,21 @@ def apply_rotary_emb(
 
     # Then, combine these trigonometric values with the tensors query_real, query_imag,
     # key_real, and key_imag.
+    i = torch.arange(start=0, end=head_dim//2, device=device, dtype=torch.float32)
+    freqs = torch.pow(theta,(-2*i)/head_dim)
+    m = torch.arange(start = 0, end=seqlen, device=device, dtype=torch.float32)
+    freqs_cis = torch.outer(m, freqs)
+    freq_cis_reshape = reshape_for_broadcast(freqs_cis, query_real)
+    cos_vals = torch.cos(freq_cis_reshape)
+    sin_vals = torch.sin(freq_cis_reshape)
+    query_out_real = (query_real * cos_vals) - (query_imag * sin_vals)
+    query_out_img = (query_real* sin_vals) + (query_imag * cos_vals)
+    key_out_real = (key_real * cos_vals) - (key_imag * sin_vals)
+    key_out_img = (key_real* sin_vals) + (key_imag * cos_vals)
+    stacked_query = torch.stack([query_out_real, query_out_img], dim=-1)
+    stacked_key = torch.stack([key_out_real, key_out_img], dim=-1)
+    query_out = stacked_query.flatten(3)
+    key_out = stacked_key.flatten(3)
 
-    raise NotImplementedError
-
-    query_out = None
-    key_out = None
     # Return the rotary position embeddings for the query and key tensors
     return query_out, key_out

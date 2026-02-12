@@ -42,7 +42,9 @@ class LayerNorm(torch.nn.Module):
             torch.Tensor: The normalized tensor.
         """
         # todo
-        raise NotImplementedError
+        u = x.mean(-1, keepdim=True)
+        var = x.var(-1, keepdim=True, unbiased=False)
+        return (x-u) / torch.sqrt(var+self.eps)
 
     def forward(self, x):
         """
@@ -105,10 +107,23 @@ class Attention(nn.Module):
         An optimal implementation will compute attention for all heads
         jointly using matrix/tensor operations.
         '''
-        # todo
-        raise NotImplementedError
+        # Input embedding x_t (token representation) with dimension d_model i.e hello -> [0.3432 .24335 .... 0.25] R[d_model x 1]
+        # head_dim represents a small projection of the embeddings d_model / n_heads 
+        # X = sequence of embeddings X, meaning, all tokens, where the dimension is T x d_model (T = seqlen)
+        seqlen = query.shape[-2]
+        d_k = key.shape[-1]
+        k_t = key.transpose(-2,-1)
+        scores = torch.matmul(query,k_t) / math.sqrt(d_k)
+        if self.causal:
+            mask = self.causal_mask[:seqlen, :seqlen]
+            mask = mask.view(1, 1, seqlen, seqlen)
+            scores = scores.masked_fill(mask == 0, float('-inf'))
+        attention_weights = F.softmax(scores,dim=-1)
+        attention_weights = self.attn_dropout(attention_weights)
+        output = torch.matmul(attention_weights, value)
 
-
+        return output
+    
     def forward(
         self,
         x: torch.Tensor
@@ -211,7 +226,13 @@ class LlamaLayer(nn.Module):
            output of the feed-forward network
         '''
         # todo
-        raise NotImplementedError
+        x_norm = self.attention_norm(x)
+        attn_out = self.attention(x_norm)
+        h = x + attn_out
+        h_norm = self.ffn_norm(h)
+        ffn_out = self.feed_forward(h_norm)
+        out = h + ffn_out
+        return out
 
 class Llama(LlamaPreTrainedModel):
     def __init__(self, config: LlamaConfig):
@@ -301,11 +322,15 @@ class Llama(LlamaPreTrainedModel):
                 6) Renormalize the remaining probabilities so they sum to 1.
                 7) Sample from this filtered probability distribution.
                 '''
-                # todo 
-
-                raise NotImplementedError
+                probs = F.softmax(logits/temperature, dim=-1) 
+                probs_sorted, probs_idx = torch.sort(probs, dim=-1, descending=True)
+                probs_sum = torch.cumsum(probs_sorted, dim=-1)
+                mask = probs_sum - probs_sorted > top_p
+                probs_sorted[mask] = 0.0
+                probs_sorted /= probs_sorted.sum(dim=-1, keepdim=True)
+                next_token_i = torch.multinomial(probs_sorted, num_samples=1)
                 # map to original vocab indices
-                idx_next = None
+                idx_next = torch.gather(probs_idx, -1, next_token_i)
             
             # append sampled index to the running sequence and continue
             idx = torch.cat((idx, idx_next), dim=1)

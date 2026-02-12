@@ -64,14 +64,21 @@ def train_one_epoch(model, loader, optimizer, device):
         token id for "=" is 12. 
     """
     # # todo
-    # model.train()
-    # total_loss = 0
-    # n_batches = 0
-    # for ...
+    model.train()
+    total_loss = 0
+    for n_batches, data in enumerate(loader):
+        mask = data[0]==12
+        equal_idx = torch.nonzero(mask, as_tuple=True)[0].item()
+        inputs = data[:,:equal_idx+1]
+        targets = data[:,equal_idx+1:]
+        logits, _ = model.forward(inputs,targets)
+        loss = F.cross_entropy()
 
-    # return total_loss / n_batches
 
-    raise NotImplementedError
+      
+    return total_loss / n_batches
+
+
 
 
 @torch.no_grad()

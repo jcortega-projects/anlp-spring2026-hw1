@@ -1,6 +1,7 @@
 # Generate a dataset of addition problems
 import random
 import os
+import numpy as np
 
 def generate_addition_data(n):
     """
@@ -14,11 +15,17 @@ def generate_addition_data(n):
     4) Repeat until n unique examples are collected
     5) Return the data formatted as strings of the form "a+b=c"
     """
-    # todo
-    # data = []
-    # ....
-    # return data
-    raise NotImplementedError
+    #todo
+    seen = set()
+    data = []
+    while len(data)<n:
+        a = random.randint(1000, 9999)
+        b = random.randint(1000, 9999)
+        pair = tuple(sorted((a, b)))
+        if pair not in seen:
+            seen.add(pair)
+            data.append(f"{a}+{b}={a+b}")
+    return data
 
 def generate_dataset(n, filename, save_dir="data"):
     data = generate_addition_data(n)
