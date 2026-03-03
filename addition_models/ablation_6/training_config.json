@@ -1,0 +1,10 @@
+{
+    "capacity": 5808844800000,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "n_epochs": 1,
+    "batch_size": 256,
+    "save_dir": "addition_models/ablation_6",
+    "model_parameters": 190400,
+    "train_samples": 5084774
+}

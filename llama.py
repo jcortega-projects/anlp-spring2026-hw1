@@ -225,7 +225,7 @@ class LlamaLayer(nn.Module):
         5) add a residual connection from the unnormalized self-attention output to the
            output of the feed-forward network
         '''
-        
+        # todo
         x_norm = self.attention_norm(x)
         attn_out = self.attention(x_norm)
         h = x + attn_out

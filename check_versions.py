@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import re
 import sys
+import platform
 from pathlib import Path
 from importlib.metadata import version, PackageNotFoundError
 
@@ -24,6 +25,12 @@ def parse_setup(path: Path):
 
     expected = {}
     expected_cuda = None
+    expected_python = None
+
+    # conda create -n <env> python=3.11.4
+    m = re.search(r"^\s*conda\s+create\s+.*\bpython=([0-9]+\.[0-9]+\.[0-9]+)\b", txt, flags=re.M)
+    if m:
+        expected_python = m.group(1)
 
     # pip lines: pip install pkg==ver
     for m in re.finditer(r"^\s*pip\s+install\s+([A-Za-z0-9_.\-]+)==([^\s]+)\s*$", txt, flags=re.M):
@@ -44,7 +51,7 @@ def parse_setup(path: Path):
             elif pkg in CONDA_TO_PYDIST:
                 expected[CONDA_TO_PYDIST[pkg]] = ver
 
-    return expected, expected_cuda
+    return expected, expected_cuda, expected_python
 
 def main():
     setup = Path(sys.argv[1]) if len(sys.argv) > 1 else SETUP_PATH
@@ -52,10 +59,20 @@ def main():
         print(f"ERROR: {setup} not found")
         sys.exit(2)
 
-    expected, expected_cuda = parse_setup(setup)
+    expected, expected_cuda, expected_python = parse_setup(setup)
 
     bad = 0
     print(f"Checking versions from: {setup}\n")
+    current_python = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+    print(f"Python runtime: {current_python} on {platform.system()} ({sys.platform})")
+    if expected_python is not None:
+        if current_python != expected_python:
+            print(f"[MISMATCH] python: expected {expected_python}, installed {current_python}")
+            bad += 1
+        else:
+            print(f"[OK] python: {current_python}")
+    print("")
+
     for pkg, want in sorted(expected.items()):
         have = get_installed(pkg)
         if have is None:

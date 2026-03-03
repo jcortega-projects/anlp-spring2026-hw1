@@ -1,0 +1,3 @@
+The explanations for what was required in each task were very clear and easy to follow, which made working through the implementation straightforward.
+
+However, I noticed that nowhere in the provided files was it mentioned that hyperparameters—such as the learning rate, dropout rate, or weight decay—were strictly fixed and could not be modified. Because tuning these is such a common part of the training process, I believe it would be very helpful to explicitly state these constraints in the README file to prevent any confusion during the experiments.

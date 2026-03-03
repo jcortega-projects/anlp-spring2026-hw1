@@ -15,9 +15,12 @@ def generate_addition_data(n):
     4) Repeat until n unique examples are collected
     5) Return the data formatted as strings of the form "a+b=c"
     """
-    
+    max_unique_pairs=40504500
+    if n > max_unique_pairs:
+        raise ValueError(f"Cannot generate {n} unique pairs. Max possible is {max_unique_pairs}. Consider increasing --dim or --epoch")
     seen = set()
     data = []
+    print("Generating synthetic data...")
     while len(data)<n:
         a = random.randint(1000, 9999)
         b = random.randint(1000, 9999)
@@ -25,7 +28,9 @@ def generate_addition_data(n):
         if pair not in seen:
             seen.add(pair)
             data.append(f"{a}+{b}={a+b}")
+    print("Done\n")
     return data
+    
 
 def generate_dataset(n, filename, save_dir="data"):
     data = generate_addition_data(n)

@@ -18,7 +18,6 @@ from config import LlamaConfig
 
 from torch.nn import functional as F
 import torch.nn.functional as F
-from torch.optim import AdamW
 from tqdm import tqdm
 from torch.utils.data import Dataset
 from torch.utils.data.dataloader import DataLoader
@@ -118,7 +117,7 @@ def evaluate_loss(model, loader, device):
         x = x.to(device)
         y = y.to(device)
         logits, _ = model.forward(x,y)
-        targets = y.copy()
+        targets = y.detach().clone()
         eq_idx = (targets==12).float().argmax(dim=1)
         t = torch.arange(targets.size(1), device=device).unsqueeze(0)
         answer_mask = t > eq_idx.unsqueeze(1)
@@ -183,7 +182,7 @@ def model_training(args):
     model_config = {
         "vocab_size": 13,
         "dim": args.dim,
-        "dropout": 0.0,
+        "dropout": args.dropout,
         "n_layers": args.n_layers,
         "n_heads": args.n_heads,
         "n_kv_heads": args.n_kv_heads,
@@ -196,7 +195,9 @@ def model_training(args):
     }
 
     training_config = {
-        "capacity" : args.capacity, 
+        "capacity" : args.capacity,
+        "lr": args.lr,
+        "weight_decay":args.weight_decay,
         "n_epochs" : args.epochs,
         "batch_size" : args.batch_size,
         "save_dir" : args.save_dir
@@ -219,13 +220,13 @@ def model_training(args):
 
     generate_dataset(n_training_samples, "addition_train.txt", save_dir="data")
     generate_dataset(n_validation_samples, "addition_dev.txt", save_dir="data")
-
+    print("Data Generation complete\n")
     train_dataset = addition_lib.create_datasets(args.train_file)
     val_dataset = addition_lib.create_datasets(args.val_file)
 
     train_loader = DataLoader(train_dataset, batch_size=training_config["batch_size"], shuffle=True, num_workers=4)
     val_loader   = DataLoader(val_dataset, batch_size=training_config["batch_size"], shuffle=False, num_workers=4)
-
+    print("Data loaded")
     optimizer = AdamW(model.parameters(), lr=1e-3)
 
     # Start model training
@@ -237,7 +238,7 @@ def model_training(args):
     os.makedirs(training_config["save_dir"], exist_ok=True)
 
     best_val_loss = float('inf')
-
+    print("Training...\n")
     for epoch in range(1, training_config["n_epochs"] + 1):
         # Train the model for one epoch
         train_loss = train_one_epoch(model, train_loader, optimizer, device)

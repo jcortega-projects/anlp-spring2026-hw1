@@ -6,11 +6,45 @@
 
 **Acknowledgement:** This assignment is based on the corresponding assignment from Fall 2024 and the previous version by Vijay Viswanathan (based on the [minbert-assignment](https://github.com/neubig/minbert-assignment)).
 
-This is an exercise in developing a minimalist version of Llama2, part of Carnegie Mellon University's [CS11-711 Advanced NLP](https://cmu-l3.github.io/anlp-spring2026/). See the course website for the [assignment writeup](https://cmu-l3.github.io/anlp-spring2026/assignment1).
+This is an exercise in developing a minimalist version of Llama2, part of Carnegie Mellon University's [CS11-711 Advanced NLP](https://cmu-l3.github.io/anlp-spring2026/). See the course website for the [assignment writeup](https://github.com/ialdarmaki/anlp-spring2026-hw1).
 
 ## Overview
 
 In this assignment, you will implement important components of the Llama2 model to better understand its architecture. You will pre-train the Llama model to perform 4-digit addition. 
+
+## Attribution and Contribution Scope
+
+This repository is based on the official course starter repository:
+- https://github.com/ialdarmaki/anlp-spring2026-hw1
+
+I do not claim authorship of the assignment specification, starter scaffolding, or provided baseline files.  
+My work in this fork is focused on implementing and running the required TODOs/experiments.
+
+## My Contributions
+
+### Implemented TODOs
+- `llama.py`: implemented normalization math, scaled dot-product attention with causal masking, transformer block forward pass, and top-p sampling in generation.
+- `rope.py`: implemented rotary embedding application for query/key tensors.
+- `optimizer.py`: implemented AdamW update logic, optional gradient clipping, and weight decay.
+- `addition_data_generation.py`: implemented unique 4-digit addition data generation.
+- `addition_run.py`: implemented training/evaluation loops with answer-only masking and end-to-end training/testing plumbing.
+- `classifier.py`: implemented classifier forward pass using LLaMA hidden states.
+
+### Experiments and Outputs Generated
+- Zero-shot prompting outputs for SST and CFIMDB:
+  - `sst-dev-prompting-output.txt`
+  - `sst-test-prompting-output.txt`
+  - `cfimdb-dev-prompting-output.txt`
+  - `cfimdb-test-prompting-output.txt`
+- Addition experiments under `addition_models/`:
+  - `ablation_1` to `ablation_6`
+  - `best_model`
+  - each run includes configs, predictions, loss curve, and checkpoint.
+
+### Known Caveats (Latest Local Review: March 3, 2026)
+- `python sanity_check.py` currently fails the output-matching assertion.
+- In `addition_run.py`, optimizer construction currently hardcodes `lr=1e-3`; CLI `--lr` and `--weight_decay` are saved to config but not used by the optimizer call.
+- Local working tree currently includes environment/artifact files (for example `.venv/`, `__pycache__/`, `.DS_Store`) that should be excluded before publishing.
 
 ## Assignment Details
 
