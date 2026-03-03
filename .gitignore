@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 stories42M.pt
+
+data/addition_train.txt
+data/addition_dev.txt
